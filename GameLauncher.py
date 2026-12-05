@@ -9,6 +9,7 @@ import urllib.request
 import urllib.parse
 import webbrowser
 import uuid
+import random
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import tkinter as tk
@@ -29,6 +30,7 @@ ACCENT_WHITE = "#FAFAFA"
 ACCENT_DARK  = "#09090B"
 
 SEARCH_API   = "https://apis.roblox.com/search-api/omni-search"
+EXPLORE_API  = "https://apis.roblox.com/explore-api/v1/get-sorts"
 THUMB_API    = "https://thumbnails.roblox.com/v1/games/icons"
 
 APPDATA_PATH = Path(os.getenv("APPDATA", Path.home())) / "RoBatch"
@@ -48,6 +50,8 @@ STRINGS = {
         "create_bat":       "Создать .bat",
         "hint":             "Введите запрос и нажмите «Найти»",
         "searching":        "Поиск…",
+        "loading":          "Загрузка игр…",
+        "trending":         "Популярное сейчас",
         "nothing_found":    "Ничего не найдено",
         "search_error":     "Ошибка поиска",
         "players":          "Игроков:",
@@ -73,6 +77,8 @@ STRINGS = {
         "create_bat":       "Create .bat",
         "hint":             "Type a query and press «Search»",
         "searching":        "Searching…",
+        "loading":          "Loading games…",
+        "trending":         "Trending now",
         "nothing_found":    "Nothing found",
         "search_error":     "Search error",
         "players":          "Players:",
@@ -260,6 +266,7 @@ class RoBatchApp:
         self.placeholder = None
         self.placeholder_key = None
         self.last_results = None
+        self.last_results_header = None
         self.dest_folder = Path.home() / "Desktop"
         self.executor = ThreadPoolExecutor(max_workers=4)
         self.ui_queue = queue.Queue()
@@ -269,6 +276,7 @@ class RoBatchApp:
         self._build_ui()
         self._load_icon()
         self._apply_language()
+        self._load_home_feed()
         self.root.after(50, self._process_ui_queue)
 
     # ─── i18n ───
@@ -305,7 +313,7 @@ class RoBatchApp:
             self._rebuild_placeholder()
         if self.last_results is not None:
             selected_uid = self.selected_game["universeId"] if self.selected_game else None
-            self._render_results(self.last_results)
+            self._render_results(self.last_results, header_key=self.last_results_header)
             if selected_uid is not None:
                 for card, g, ind in self.game_cards:
                     if g["universeId"] == selected_uid:
@@ -363,7 +371,7 @@ class RoBatchApp:
         version_badge = tk.Frame(left_header, bg=BG_MAIN, highlightthickness=1,
                                   highlightbackground=BORDER)
         version_badge.pack(side="left", padx=(12, 0), pady=2)
-        tk.Label(version_badge, text="v2.0", font=("Segoe UI", 10),
+        tk.Label(version_badge, text="v2.1", font=("Segoe UI", 10),
                  fg=FG_MUTED, bg=BG_MAIN, padx=8, pady=1).pack()
 
         # Language switcher
@@ -427,7 +435,7 @@ class RoBatchApp:
             canvas.yview_scroll(int(-1 * (e.delta / 120)), "units")
         canvas.bind_all("<MouseWheel>", _on_mousewheel)
 
-        self._show_placeholder("hint")
+        self._show_placeholder("loading")
 
         # ── Footer (docked) ──
         footer = tk.Frame(self.root, bg=BG_FOOTER, height=72)
@@ -480,12 +488,47 @@ class RoBatchApp:
             font=("Segoe UI", 13), fg=FG_MUTED, bg=BG_MAIN)
         self.placeholder.pack(expand=True, pady=60)
 
+    # ─── Home feed ───
+    def _load_home_feed(self):
+        """Load a random selection of trending/popular games for the start screen."""
+        def run():
+            try:
+                session_id = str(uuid.uuid4())
+                url = f"{EXPLORE_API}?sessionId={session_id}"
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    data = json.loads(r.read().decode())
+                pool = {}
+                for sort in data.get("sorts", []):
+                    for g in sort.get("games", []):
+                        uid = g.get("universeId")
+                        if uid and g.get("rootPlaceId"):
+                            pool[uid] = {
+                                "name": g.get("name", "Unknown"),
+                                "universeId": uid,
+                                "rootPlaceId": g["rootPlaceId"],
+                                "playing": g.get("playerCount", 0),
+                                "votes": g.get("totalUpVotes", 0) + g.get("totalDownVotes", 0),
+                            }
+                games = list(pool.values())
+                if not games:
+                    raise ValueError("empty feed")
+                random.shuffle(games)
+                games = games[:24]
+                self.ui_queue.put(lambda: self._render_results(games, header_key="trending"))
+            except Exception as e:
+                print(f"Home feed error: {e}")
+                self.ui_queue.put(lambda: self._show_placeholder("hint"))
+        self.executor.submit(run)
+
     # ─── Actions ───
     def _do_search(self):
         query = self.search_entry.get_query()
         if not query:
             return
         self._clear_results()
+        self.last_results = None
+        self.last_results_header = None
         self._show_placeholder("searching")
         self.executor.submit(self._search_thread, query)
 
@@ -514,12 +557,17 @@ class RoBatchApp:
             print(f"Search error: {e}")
             self.ui_queue.put(lambda: self._show_error())
 
-    def _render_results(self, games):
+    def _render_results(self, games, header_key=None):
         self._clear_results()
         self.last_results = games
+        self.last_results_header = header_key
         if not games:
             self._show_placeholder("nothing_found")
             return
+        if header_key:
+            tk.Label(self.results_frame, text=self._t(header_key).upper(),
+                     font=("Segoe UI", 9, "bold"), fg=FG_MUTED, bg=BG_MAIN,
+                     anchor="w").pack(fill="x", pady=(2, 6), padx=4)
         for g in games:
             self._create_game_card(g)
 
@@ -622,6 +670,8 @@ class RoBatchApp:
 
     def _show_error(self):
         self._clear_results()
+        self.last_results = None
+        self.last_results_header = None
         self._show_placeholder("search_error")
 
     def _change_folder(self):

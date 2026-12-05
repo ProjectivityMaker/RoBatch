@@ -14,6 +14,7 @@
 
 ### Возможности
 
+- 🔥 Стартовая лента популярных игр (случайная подборка при каждом запуске)
 - 🔍 Поиск игр Roblox по названию или ID (официальный API `search-api/omni-search`)
 - 🖼️ Миниатюры игр с закруглёнными углами
 - ⚡ Создание ярлыка на рабочем столе: `.bat` + `.lnk` с иконкой игры
@@ -89,6 +90,7 @@ The UI follows modern utility design (Linear / Raycast): strict monochrome, cris
 
 ### Features
 
+- 🔥 Trending games feed on launch (random pick every time)
 - 🔍 Search Roblox games by name or ID (official `search-api/omni-search` API)
 - 🖼️ Game thumbnails with rounded corners
 - ⚡ Desktop shortcut creation: `.bat` + `.lnk` with the game icon

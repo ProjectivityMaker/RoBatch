@@ -10,6 +10,8 @@
 
 Интерфейс в стиле современных утилит (Linear / Raycast): строгий монохром, чёткие 1px-границы, высокая плотность, без визуального шума.
 
+> ⚠️ **Важно:** этот проект полностью сделан ИИ, а разработчик — очень неопытный. Код может содержать ошибки, странные решения и неоптимальные места. Используй на свой страх и риск.
+
 ### Возможности
 
 - 🔍 Поиск игр Roblox по названию или ID (официальный API `search-api/omni-search`)
@@ -82,6 +84,8 @@ RoBatch/
 **RoBatch** is a minimalist desktop launcher for Roblox. It finds games by name (via the official Roblox search), shows thumbnails, and creates a desktop `.bat` / `.lnk` shortcut with the game icon that launches it through the `roblox://` protocol.
 
 The UI follows modern utility design (Linear / Raycast): strict monochrome, crisp 1px borders, high density, no visual noise.
+
+> ⚠️ **Important:** this project was made entirely by AI, and the developer is very inexperienced. The code may contain bugs, weird decisions, and non-optimal solutions. Use at your own risk.
 
 ### Features
 

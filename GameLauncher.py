@@ -3,7 +3,6 @@ import os
 import json
 import locale
 import queue
-import struct
 import subprocess
 import urllib.request
 import urllib.parse
@@ -278,6 +277,25 @@ class RoBatchApp:
         self._apply_language()
         self._load_home_feed()
         self.root.after(50, self._process_ui_queue)
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+
+    def _on_close(self):
+        """Stop pending work and exit without lingering worker threads."""
+        try:
+            self.root.unbind_all("<MouseWheel>")
+        except Exception:
+            pass
+        try:
+            self.executor.shutdown(wait=False, cancel_futures=True)
+        except Exception:
+            pass
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+        # ThreadPoolExecutor threads are non-daemon and would keep the process
+        # alive (up to the network timeout) after the window is gone.
+        os._exit(0)
 
     # ─── i18n ───
     def _t(self, key, **kwargs):
@@ -371,7 +389,7 @@ class RoBatchApp:
         version_badge = tk.Frame(left_header, bg=BG_MAIN, highlightthickness=1,
                                   highlightbackground=BORDER)
         version_badge.pack(side="left", padx=(12, 0), pady=2)
-        tk.Label(version_badge, text="v2.1", font=("Segoe UI", 10),
+        tk.Label(version_badge, text="v2.1.1", font=("Segoe UI", 10),
                  fg=FG_MUTED, bg=BG_MAIN, padx=8, pady=1).pack()
 
         # Language switcher
@@ -432,7 +450,17 @@ class RoBatchApp:
         scrollbar.pack(side="right", fill="y")
 
         def _on_mousewheel(e):
-            canvas.yview_scroll(int(-1 * (e.delta / 120)), "units")
+            # Only scroll when the pointer is actually over the results area,
+            # instead of hijacking the wheel for the whole app.
+            try:
+                w = self.root.winfo_containing(e.x_root, e.y_root)
+            except Exception:
+                w = None
+            while w is not None:
+                if w is results_container:
+                    canvas.yview_scroll(int(-1 * (e.delta / 120)), "units")
+                    return
+                w = getattr(w, "master", None)
         canvas.bind_all("<MouseWheel>", _on_mousewheel)
 
         self._show_placeholder("loading")
@@ -712,6 +740,14 @@ class RoBatchApp:
         assets_path.mkdir(parents=True, exist_ok=True)
 
         safe_name = "".join(c for c in g["name"] if c.isalnum() or c in " -_").strip()
+        safe_name = safe_name.rstrip(" .")[:80]
+        if not safe_name:
+            safe_name = f"Roblox {g['universeId']}"
+        reserved = {"CON", "PRN", "AUX", "NUL",
+                    *(f"COM{i}" for i in range(1, 10)),
+                    *(f"LPT{i}" for i in range(1, 10))}
+        if safe_name.upper() in reserved:
+            safe_name = f"_{safe_name}"
         self._set_status("generating")
 
         def run():
@@ -760,9 +796,14 @@ $Shortcut.Save()"""
             img_url = data["data"][0]["imageUrl"]
             with urllib.request.urlopen(img_url, timeout=8) as r:
                 png = r.read()
-            with open(path, "wb") as f:
-                f.write(struct.pack("<HHH", 0, 1, 1) +
-                        struct.pack("<BBBBHHII", 0, 0, 0, 0, 1, 32, len(png), 22) + png)
+            # Let Pillow build a proper multi-size ICO header; hand-rolling it
+            # with struct produced fragile files on some Windows builds.
+            from PIL import Image
+            import io
+            img = Image.open(io.BytesIO(png)).convert("RGBA")
+            img.save(path, format="ICO",
+                     sizes=[(256, 256), (128, 128), (64, 64),
+                            (48, 48), (32, 32), (16, 16)])
         except Exception as e:
             print(f"ICO error: {e}")
 

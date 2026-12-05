@@ -32,17 +32,17 @@
 
 ```bash
 # 1. Клонировать репозиторий
-git clone https://github.com/USERNAME/RoBatch.git
+git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
 cd RoBatch
 
 # 2. Установить зависимости
 pip install -r requirements-dev.txt
 
 # 3. Собрать .exe
-pyinstaller --onefile --windowed --icon=robatch_icon.png --add-data "robatch_icon.png;." --collect-all=PIL GameLauncher.py
+pyinstaller --onefile --windowed --name=RoBatch --icon=robatch_icon.png --add-data "robatch_icon.png;." --collect-all=PIL GameLauncher.py
 ```
 
-Готовый файл появится в `dist/GameLauncher.exe` — переименуй в `RoBatch.exe`.
+Готовый файл появится в `dist/RoBatch.exe`.
 
 Запуск без сборки: `python GameLauncher.py`.
 
@@ -104,13 +104,13 @@ The UI follows modern utility design (Linear / Raycast): strict monochrome, cris
 ### Build from source
 
 ```bash
-git clone https://github.com/USERNAME/RoBatch.git
+git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
 cd RoBatch
 pip install -r requirements-dev.txt
-pyinstaller --onefile --windowed --icon=robatch_icon.png --add-data "robatch_icon.png;." --collect-all=PIL GameLauncher.py
+pyinstaller --onefile --windowed --name=RoBatch --icon=robatch_icon.png --add-data "robatch_icon.png;." --collect-all=PIL GameLauncher.py
 ```
 
-Output: `dist/GameLauncher.exe` — rename to `RoBatch.exe`.
+Output: `dist/RoBatch.exe`.
 
 Run without building: `python GameLauncher.py`.
 

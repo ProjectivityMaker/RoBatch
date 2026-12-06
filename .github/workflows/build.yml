@@ -36,14 +36,46 @@ jobs:
           --name=RoBatch
           GameLauncher.py
 
+      - name: Compute SHA256
+        id: hash
+        run: |
+          $hash = (Get-FileHash dist/RoBatch.exe -Algorithm SHA256).Hash.ToLower()
+          echo "sha256=$hash" >> $env:GITHUB_OUTPUT
+          echo "SHA256: $hash"
+
+      - name: Create checksums file
+        run: |
+          $hash = (Get-FileHash dist/RoBatch.exe -Algorithm SHA256).Hash.ToLower()
+          "SHA256: $hash  RoBatch.exe" > checksums.txt
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: RoBatch
-          path: dist/RoBatch.exe
+          path: |
+            dist/RoBatch.exe
+            checksums.txt
 
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/RoBatch.exe
+          files: |
+            dist/RoBatch.exe
+            checksums.txt
+          body: |
+            ## 📥 Download
+            - **RoBatch.exe** (Windows x64)
+            - **checksums.txt** (SHA256)
+
+            ## ✅ Verification
+            ```powershell
+            # Verify SHA256
+            Get-FileHash RoBatch.exe -Algorithm SHA256
+            # Should match checksums.txt
+            ```
+
+            ## 🛡️ Security
+            - Built in GitHub Actions (reproducible)
+            - No code signing certificate (open source)
+            - Build script: `build_exe.py`

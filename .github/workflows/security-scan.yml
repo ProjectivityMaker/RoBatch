@@ -61,7 +61,17 @@ jobs:
         run: |
           $hash = (Get-FileHash dist/RoBatch.exe -Algorithm SHA256).Hash.ToLower()
           "SHA256: $hash  RoBatch.exe" > checksums.txt
-          python -c "import hashlib; data=open('dist/RoBatch.exe','rb').read(); print('BLAKE3:', hashlib.blake3(data).hexdigest(), '  RoBatch.exe')" >> checksums.txt
+          python -c "
+import hashlib, sys
+with open('dist/RoBatch.exe','rb') as f:
+    data = f.read()
+print('SHA256:', hashlib.sha256(data).hexdigest(), '  RoBatch.exe')
+if sys.version_info >= (3, 12):
+    try:
+        print('BLAKE3:', hashlib.blake3(data).hexdigest(), '  RoBatch.exe')
+    except:
+        pass
+" >> checksums.txt
 
       - name: Upload checksums
         uses: actions/upload-artifact@v4

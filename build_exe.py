@@ -68,15 +68,15 @@ if result.returncode == 0:
     exe_path = DIST / "RoBatch.exe"
     if exe_path.exists():
         size_mb = exe_path.stat().st_size / (1024 * 1024)
-        print(f"\n✅ Build successful!")
-        print(f"📁 Output: {exe_path}")
-        print(f"📦 Size: {size_mb:.1f} MB")
-        print("\n💡 Next steps to further reduce false positives:")
+        print(f"\n[OK] Build successful!")
+        print(f"[DIR] Output: {exe_path}")
+        print(f"[PKG] Size: {size_mb:.1f} MB")
+        print("\n[TIP] Next steps to further reduce false positives:")
         print("   1. Upload to VirusTotal for re-scan")
         print("   2. Consider code signing certificate ($200-600/yr) for best results")
         print("   3. Or try Nuitka: pip install nuitka && nuitka --onefile --noconsole GameLauncher.py")
     else:
-        print("❌ Build completed but exe not found")
+        print("[ERR] Build completed but exe not found")
 else:
-    print(f"\n❌ Build failed with code {result.returncode}")
+    print(f"\n[ERR] Build failed with code {result.returncode}")
     sys.exit(1)

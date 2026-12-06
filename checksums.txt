@@ -1,0 +1,1 @@
+SHA256: ddeb369648c5916d9b13a399a47c9c1e6d2dbe3210a60f6dcbf9163bfc5eadb5  RoBatch.exe

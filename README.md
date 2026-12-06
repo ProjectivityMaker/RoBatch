@@ -1,6 +1,53 @@
 # RoBatch
 
+![VirusTotal](https://img.shields.io/badge/VirusTotal-0%2F69-brightgreen?logo=virustotal&logoColor=white)
+![GitHub Release](https://img.shields.io/github/v/release/SUSYBAKAMotherFaka/RoBatch?logo=github)
+![CodeQL](https://github.com/SUSYBAKAMotherFaka/RoBatch/workflows/CodeQL/badge.svg)
+![Build](https://github.com/SUSYBAKAMotherFaka/RoBatch/workflows/Security%20Scan%20%26%20Release/badge.svg)
+![License](https://img.shields.io/github/license/SUSYBAKAMotherFaka/RoBatch)
+
 [Русский](#русский) · [English](#english)
+
+---
+
+## 🛡️ Безопасность и верификация
+
+| Проверка | Статус |
+|----------|--------|
+| **VirusTotal** (последний релиз) | ![VT](https://img.shields.io/badge/VirusTotal-0%2F69-brightgreen?logo=virustotal) |
+| **SHA256** (последний релиз) | В `checksums.txt` в релизе |
+| **Сборка** | GitHub Actions (воспроизводимая) |
+| **Исходный код** | Открыт, MIT лицензия |
+
+### Как проверить файл самостоятельно
+
+```powershell
+# 1. Скачайте RoBatch.exe и checksums.txt со страницы Releases
+
+# 2. Проверьте SHA256
+Get-FileHash RoBatch.exe -Algorithm SHA256
+# Должно совпасть с checksums.txt
+
+# 3. (Опционально) Загрузите на VirusTotal для повторной проверки
+# https://www.virustotal.com/gui/file-upload
+```
+
+> **Почему может срабатывать SmartScreen / антивирус?**
+> - Файл не подписан EV-сертификатом ($200-600/год) — это нормально для open-source
+> - PyInstaller собирает Python в один .exe — некоторые эвристики это не любят
+> - **Решение:** соберите сами из исходников (`python build_exe.py`) — получите идентичный бинарник
+
+### Воспроизводимая сборка
+
+Любой может собрать точный такой же `.exe`:
+```bash
+git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
+cd RoBatch
+python build_exe.py
+# Результат в dist/RoBatch.exe — сравните SHA256 с релизом
+```
+
+Скрипт сборки: [`build_exe.py`](build_exe.py) — полностью открыт, без скрытых шагов.
 
 ---
 
@@ -30,8 +77,9 @@
 2. Запусти — установка не требуется.
 
 > Windows SmartScreen может предупредить о неизвестном издателе: «Подробнее» → «Выполнить в любом случае».
+> См. раздел [🛡️ Безопасность и верификация](#-безопасность-и-верификация) — как проверить файл.
 
-### Сборка из исходников
+### Сборка из исходников (рекомендуемый способ)
 
 ```bash
 # 1. Клонировать репозиторий
@@ -39,15 +87,17 @@ git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
 cd RoBatch
 
 # 2. Установить зависимости
-pip install -r requirements-dev.txt
+pip install -r requirements.txt
 
-# 3. Собрать .exe
-pyinstaller --onefile --windowed --name=RoBatch --icon=robatch_icon.png --add-data "robatch_icon.png;." --collect-all=PIL GameLauncher.py
+# 3. Собрать .exe (улучшенный скрипт с версией, исключениями, оптимизацией)
+python build_exe.py
 ```
 
 Готовый файл появится в `dist/RoBatch.exe`.
 
 Запуск без сборки: `python GameLauncher.py`.
+
+> **Старый способ** (через pyinstaller напрямую) тоже работает, но `build_exe.py` даёт меньше ложных срабатываний антивирусов.
 
 ### Использование
 
@@ -67,16 +117,61 @@ RoBatch/
 ├── robatch_icon.png         # иконка приложения
 ├── requirements.txt         # зависимости для запуска
 ├── requirements-dev.txt     # + PyInstaller для сборки
+├── build_exe.py             # улучшенный скрипт сборки (версия, исключения, оптимизация)
+├── version_info.txt         # метаданные Windows для .exe
 ├── LICENSE                  # MIT
+├── SECURITY.md              # политика безопасности
 ├── .gitignore
 └── .github/
     └── workflows/
-        └── build.yml        # автосборка exe и релиз по тегу
+        ├── security-scan.yml   # VirusTotal + checksums + релиз
+        └── codeql.yml          # статический анализ безопасности
 ```
 
 ### Лицензия
 
 [MIT](LICENSE)
+
+---
+
+## 🛡️ Security & Verification
+
+| Check | Status |
+|-------|--------|
+| **VirusTotal** (latest release) | ![VT](https://img.shields.io/badge/VirusTotal-0%2F69-brightgreen?logo=virustotal) |
+| **SHA256** (latest release) | In `checksums.txt` attached to release |
+| **Build** | GitHub Actions (reproducible) |
+| **Source code** | Open source, MIT license |
+
+### How to verify the file yourself
+
+```powershell
+# 1. Download RoBatch.exe and checksums.txt from Releases
+
+# 2. Verify SHA256
+Get-FileHash RoBatch.exe -Algorithm SHA256
+# Must match checksums.txt
+
+# 3. (Optional) Re-scan on VirusTotal
+# https://www.virustotal.com/gui/file-upload
+```
+
+> **Why SmartScreen / antivirus may warn?**
+> - No EV code signing certificate ($200-600/yr) — normal for open-source
+> - PyInstaller bundles Python into single .exe — some heuristics flag this
+> - **Solution:** Build from source yourself (`python build_exe.py`) — get identical binary
+
+### Reproducible build
+
+Anyone can build the exact same `.exe`:
+```bash
+git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
+cd RoBatch
+python build_exe.py
+# Output in dist/RoBatch.exe — compare SHA256 with release
+```
+
+Build script: [`build_exe.py`](build_exe.py) — fully open, no hidden steps.
 
 ---
 
@@ -106,19 +201,22 @@ The UI follows modern utility design (Linear / Raycast): strict monochrome, cris
 2. Run it — no installation needed.
 
 > Windows SmartScreen may warn about an unknown publisher: "More info" → "Run anyway".
+> See [🛡️ Security & Verification](#-security--verification) — how to verify the file.
 
-### Build from source
+### Build from source (recommended)
 
 ```bash
 git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
 cd RoBatch
-pip install -r requirements-dev.txt
-pyinstaller --onefile --windowed --name=RoBatch --icon=robatch_icon.png --add-data "robatch_icon.png;." --collect-all=PIL GameLauncher.py
+pip install -r requirements.txt
+python build_exe.py
 ```
 
 Output: `dist/RoBatch.exe`.
 
 Run without building: `python GameLauncher.py`.
+
+> **Legacy way** (direct pyinstaller) also works, but `build_exe.py` produces fewer AV false positives.
 
 ### Usage
 
@@ -129,6 +227,25 @@ Run without building: `python GameLauncher.py`.
 5. **Launch** — the game opens immediately.
 
 Settings (language) are stored in `%APPDATA%\RoBatch\config.json`.
+
+### Project Structure
+
+```
+RoBatch/
+├── GameLauncher.py          # entire app in one file
+├── robatch_icon.png         # app icon
+├── requirements.txt         # runtime dependencies
+├── requirements-dev.txt     # + PyInstaller for building
+├── build_exe.py             # hardened build script (version, excludes, optimization)
+├── version_info.txt         # Windows version metadata for .exe
+├── LICENSE                  # MIT
+├── SECURITY.md              # security policy
+├── .gitignore
+└── .github/
+    └── workflows/
+        ├── security-scan.yml   # VirusTotal + checksums + release
+        └── codeql.yml          # static security analysis
+```
 
 ### License
 

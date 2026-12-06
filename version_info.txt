@@ -1,0 +1,35 @@
+# Version info for RoBatch.exe - reduces AV false positives
+# This creates proper Windows version metadata
+
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(2, 0, 0, 0),
+    prodvers=(2, 0, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo(
+      [
+        StringTable(
+          '040904B0',
+          [
+            StringStruct('CompanyName', 'RoBatch'),
+            StringStruct('FileDescription', 'Minimalist Roblox Game Launcher'),
+            StringStruct('FileVersion', '2.0.0'),
+            StringStruct('InternalName', 'RoBatch'),
+            StringStruct('LegalCopyright', 'MIT License - Open Source'),
+            StringStruct('OriginalFilename', 'RoBatch.exe'),
+            StringStruct('ProductName', 'RoBatch'),
+            StringStruct('ProductVersion', '2.0.0'),
+          ]
+        )
+      ]
+    ),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])
+  ]
+)

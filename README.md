@@ -1,10 +1,10 @@
 # RoBatch
 
-![VirusTotal](https://img.shields.io/badge/VirusTotal-0%2F69-brightgreen?logo=virustotal&logoColor=white)
-![GitHub Release](https://img.shields.io/github/v/release/SUSYBAKAMotherFaka/RoBatch?logo=github)
-![CodeQL](https://github.com/SUSYBAKAMotherFaka/RoBatch/workflows/CodeQL/badge.svg)
-![Build](https://github.com/SUSYBAKAMotherFaka/RoBatch/workflows/Security%20Scan%20%26%20Release/badge.svg)
-![License](https://img.shields.io/github/license/SUSYBAKAMotherFaka/RoBatch)
+![GitHub Release](https://img.shields.io/github/v/release/ProjectivityMaker/RoBatch?logo=github)
+![CodeQL](https://github.com/ProjectivityMaker/RoBatch/workflows/CodeQL/badge.svg)
+![Build](https://github.com/ProjectivityMaker/RoBatch/workflows/Build%20RoBatch.exe/badge.svg)
+![License](https://img.shields.io/github/license/ProjectivityMaker/RoBatch)
+![Security](https://img.shields.io/badge/Security-Manual%20Verification-yellow?logo=shield)
 
 [Русский](#русский) · [English](#english)
 
@@ -14,10 +14,11 @@
 
 | Проверка | Статус |
 |----------|--------|
-| **VirusTotal** (последний релиз) | ![VT](https://img.shields.io/badge/VirusTotal-0%2F69-brightgreen?logo=virustotal) |
+| **VirusTotal** (ручная загрузка) | [Загрузить на VT](https://www.virustotal.com/gui/file-upload) |
 | **SHA256** (последний релиз) | В `checksums.txt` в релизе |
 | **Сборка** | GitHub Actions (воспроизводимая) |
 | **Исходный код** | Открыт, MIT лицензия |
+| **CodeQL** | Еженедельный статический анализ |
 
 ### Как проверить файл самостоятельно
 
@@ -41,7 +42,7 @@ Get-FileHash RoBatch.exe -Algorithm SHA256
 
 Любой может собрать точный такой же `.exe`:
 ```bash
-git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
+git clone https://github.com/ProjectivityMaker/RoBatch.git
 cd RoBatch
 python build_exe.py
 # Результат в dist/RoBatch.exe — сравните SHA256 с релизом
@@ -83,7 +84,7 @@ python build_exe.py
 
 ```bash
 # 1. Клонировать репозиторий
-git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
+git clone https://github.com/ProjectivityMaker/RoBatch.git
 cd RoBatch
 
 # 2. Установить зависимости
@@ -138,10 +139,11 @@ RoBatch/
 
 | Check | Status |
 |-------|--------|
-| **VirusTotal** (latest release) | ![VT](https://img.shields.io/badge/VirusTotal-0%2F69-brightgreen?logo=virustotal) |
+| **VirusTotal** (manual upload) | [Upload to VT](https://www.virustotal.com/gui/file-upload) |
 | **SHA256** (latest release) | In `checksums.txt` attached to release |
 | **Build** | GitHub Actions (reproducible) |
 | **Source code** | Open source, MIT license |
+| **CodeQL** | Weekly static analysis |
 
 ### How to verify the file yourself
 
@@ -165,7 +167,7 @@ Get-FileHash RoBatch.exe -Algorithm SHA256
 
 Anyone can build the exact same `.exe`:
 ```bash
-git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
+git clone https://github.com/ProjectivityMaker/RoBatch.git
 cd RoBatch
 python build_exe.py
 # Output in dist/RoBatch.exe — compare SHA256 with release
@@ -206,7 +208,7 @@ The UI follows modern utility design (Linear / Raycast): strict monochrome, cris
 ### Build from source (recommended)
 
 ```bash
-git clone https://github.com/SUSYBAKAMotherFaka/RoBatch.git
+git clone https://github.com/ProjectivityMaker/RoBatch.git
 cd RoBatch
 pip install -r requirements.txt
 python build_exe.py

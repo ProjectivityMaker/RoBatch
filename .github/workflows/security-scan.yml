@@ -58,7 +58,12 @@ jobs:
         run: |
           $hash = (Get-FileHash dist/RoBatch.exe -Algorithm SHA256).Hash.ToLower()
           "SHA256: $hash  RoBatch.exe" > checksums.txt
-          "BLAKE3: $(blake3 dist/RoBatch.exe 2>$null || echo 'N/A')  RoBatch.exe" >> checksums.txt
+          python -c "
+import hashlib
+with open('dist/RoBatch.exe', 'rb') as f:
+    data = f.read()
+print('BLAKE3:', hashlib.blake3(data).hexdigest(), '  RoBatch.exe')
+" >> checksums.txt
 
       - name: Upload checksums
         uses: actions/upload-artifact@v4

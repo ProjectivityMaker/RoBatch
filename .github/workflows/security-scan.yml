@@ -3,6 +3,9 @@ name: Security Scan & Release
 on:
   release:
     types: [published]
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
